@@ -9,6 +9,7 @@ import { ContactForm } from "./contact-form";
 
 export function ChatWidget() {
   const [state, setState] = useState<ChatState>({});
+  const [localOpen, setLocalOpen] = useState(false);
   const [text, setText] = useState("");
   const [formValues, setFormValues] = useState<Record<string, string>>({});
   const [consentGiven, setConsentGiven] = useState(false);
@@ -86,7 +87,7 @@ export function ChatWidget() {
 
   // open intent -> open once client ready
   useEffect(() => {
-    if (openIntent && chatRef.current && s.isOpen !== undefined) {
+    if (openIntent && chatRef.current && localOpen) {
       (async () => {
         try {
           chatRef.current.setPanelOpen(true);
@@ -95,7 +96,7 @@ export function ChatWidget() {
       })();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openIntent, s.isOpen]);
+  }, [openIntent, localOpen]);
 
   // prefetch on idle
   useEffect(() => {
@@ -106,15 +107,19 @@ export function ChatWidget() {
   }, []);
 
   const open = () => {
+    setLocalOpen(true);
     if (chatRef.current) {
-      chatRef.current.setPanelOpen(true);
-      chatRef.current.open();
+      try {
+        chatRef.current.setPanelOpen(true);
+        chatRef.current.open();
+      } catch {}
     } else {
       openIntentRef.current = true;
       setOpenIntent(true);
     }
   };
   const close = () => {
+    setLocalOpen(false);
     try {
       chatRef.current?.setPanelOpen(false);
     } catch {}
@@ -212,14 +217,14 @@ export function ChatWidget() {
   return (
     <>
       {/* Teaser bubble */}
-      {!s.isOpen && (
+      {!localOpen && (
         <button type="button" onClick={open} className="pl-teaser" aria-label={chatCopy.teaser}>
           {chatCopy.teaser}
         </button>
       )}
 
       {/* Launcher */}
-      {!s.isOpen && (
+      {!localOpen && (
         <button
           type="button"
           onClick={open}
@@ -239,7 +244,7 @@ export function ChatWidget() {
       )}
 
       {/* Panel */}
-      {s.isOpen && (
+      {localOpen && (
         <div className="pl-panel" ref={panelRef} role="dialog" aria-label={chatCopy.heading}>
           <div className="pl-head">
             <div className="pl-head-info">
