@@ -60,7 +60,7 @@ export const postTrackingEvent = (
     fileFields?: Record<RegisteredCustomFieldId, TrackingFileField>;
     imageDataFields?: Record<RegisteredCustomFieldId, TrackingImageDataField>;
   } = {},
-) => {
+): Promise<boolean> => {
   const { customFields = {}, fileFields = {}, imageDataFields = {} } = options;
   const eventPayload = {
     ...trackingPayload,
@@ -106,11 +106,13 @@ export const postTrackingEvent = (
 
   body.append("event", JSON.stringify(eventPayload));
 
-  fetch(TRACKING_ENDPOINT, {
+  return fetch(TRACKING_ENDPOINT, {
     method: "POST",
     headers: { version: "2021-07-28" },
     body,
-  }).catch(() => {}); // Fire-and-forget — don't block form UX
+  })
+    .then((r) => r.ok)
+    .catch(() => false);
 };
 
 // Build a base payload common to every form, then add form-specific data.
@@ -152,15 +154,23 @@ export const trackOrder = (data: Record<string, unknown>) => {
   const { first_name, last_name } = splitName(str(data["name"]));
   const pickup = str(data["pickup"]);
   const payload = basePayload("paratha-land-pickup-order", "Pickup Order");
-  postTrackingEvent(
+  return postTrackingEvent(
     {
       ...payload,
-      formData: { first_name, last_name, phone: str(data["phone"]), email: str(data["email"]) },
+      properties: { ...payload.properties, tag: "website-order" },
+      formData: {
+        first_name,
+        last_name,
+        phone: str(data["phone"]),
+        email: str(data["email"]),
+        calendar_notes: str(data["notes"]),
+      },
       formLabels: {
         first_name: "Name",
         last_name: "Name",
         phone: "Mobile number",
         email: "Email",
+        calendar_notes: "Order notes",
       },
     },
     {
@@ -188,7 +198,7 @@ export const trackOrder = (data: Record<string, unknown>) => {
 export const trackClub = (data: Record<string, unknown>) => {
   const { first_name, last_name } = splitName(str(data["name"]));
   const payload = basePayload("paratha-land-club-signup", "Paratha Club Sign-up");
-  postTrackingEvent(
+  return postTrackingEvent(
     {
       ...payload,
       formData: { first_name, last_name, phone: str(data["phone"]) },
@@ -210,7 +220,7 @@ export const trackClub = (data: Record<string, unknown>) => {
 export const trackCatering = (data: Record<string, unknown>) => {
   const { first_name, last_name } = splitName(str(data["name"]));
   const payload = basePayload("paratha-land-catering-request", "Catering Request");
-  postTrackingEvent(
+  return postTrackingEvent(
     {
       ...payload,
       formData: {
@@ -249,7 +259,7 @@ export const trackCatering = (data: Record<string, unknown>) => {
 export const trackTruck = (data: Record<string, unknown>) => {
   const { first_name, last_name } = splitName(str(data["name"]));
   const payload = basePayload("paratha-land-food-truck-booking", "Food Truck Booking");
-  postTrackingEvent(
+  return postTrackingEvent(
     {
       ...payload,
       formData: {

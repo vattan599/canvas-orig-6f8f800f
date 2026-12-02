@@ -628,6 +628,15 @@
   background: #fbf1dc;
 }
 
+/* While the pickup cart drawer is open, hide the teaser and lift the
+   launcher so it doesn't overlap the "Place pickup order" button. */
+body.cart-open .pl-teaser {
+  display: none;
+}
+body.cart-open .pl-launcher {
+  bottom: 5.5rem;
+}
+
 @media (max-width: 640px) {
   .pl-panel {
     width: calc(100vw - 2rem);

@@ -49,12 +49,14 @@ export function init(signal: AbortSignal) {
     drawer.inert = false;
     drawer.classList.add("open");
     scrim.classList.add("open");
+    document.body.classList.add("cart-open");
     drawer.setAttribute("aria-hidden", "false");
     setTimeout(() => $("#cart .x").focus(), 50);
   };
   const close = () => {
     drawer.classList.remove("open");
     scrim.classList.remove("open");
+    document.body.classList.remove("cart-open");
     drawer.setAttribute("aria-hidden", "true");
     drawer.inert = true;
   };
@@ -193,15 +195,21 @@ export function init(signal: AbortSignal) {
         L.map((l) => ({ id: l.id, name: l.name, qty: l.q, price: l.price })),
       ),
     };
-    // Fire CRM tracking: creates/updates the contact and, via a workflow on
-    // this form, an opportunity in the "Restaurant Live Orders" pipeline.
-    try {
-      trackOrder({ ...data, pickup: fd.get("pickup") || "", pickup_time: fd.get("time") || "" });
-    } catch {}
     const btn = f.querySelector("[type=submit]");
     btn.disabled = true;
     btn.textContent = "Sending your order…";
-    const sent = await PL.send("order", data);
+    // Submit through native CRM form tracking: creates/updates the contact
+    // (name, mobile, email) with the order items, total, coupon, pickup time
+    // and notes, tagged "website-order". Only treat the order as sent when
+    // the tracking submission actually succeeds.
+    let sent = false;
+    try {
+      sent = await trackOrder({
+        ...data,
+        pickup: fd.get("pickup") || "",
+        pickup_time: fd.get("time") || "",
+      });
+    } catch {}
     btn.disabled = false;
     btn.textContent = "Place pickup order";
     const summary = `Pickup order for ${data.name} (${data.phone})\n${itemsText}\n${data.coupon ? "Coupon: " + data.coupon + " (−" + PL.money(T.disc) + ")\n" : ""}Total incl. GST: ${PL.money(T.tot)}\nPickup: ${pickup}${data.notes ? "\nNotes: " + data.notes : ""}`;

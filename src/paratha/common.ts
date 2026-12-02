@@ -126,17 +126,18 @@ export function init(signal: AbortSignal) {
       const fd = new FormData(f),
         data = {};
       for (const [k, v] of fd) data[k] = data[k] ? data[k] + ", " + v : v;
-      // Fire CRM tracking (creates/updates contact, tagged by form) — fire-and-forget.
-      try {
-        if (f.dataset.hook === "club") trackClub(data);
-        else if (f.dataset.hook === "catering") trackCatering(data);
-        else if (f.dataset.hook === "truck") trackTruck(data);
-      } catch {}
       const btn = f.querySelector("[type=submit]");
       btn.disabled = true;
       const label = btn.textContent;
       btn.textContent = "Sending…";
-      const sent = await PL.send(f.dataset.hook, data);
+      // Submit through native CRM form tracking (creates/updates contact,
+      // tagged by form). Only treat the form as sent when tracking succeeds.
+      let sent = false;
+      try {
+        if (f.dataset.hook === "club") sent = await trackClub(data);
+        else if (f.dataset.hook === "catering") sent = await trackCatering(data);
+        else if (f.dataset.hook === "truck") sent = await trackTruck(data);
+      } catch {}
       btn.disabled = false;
       btn.textContent = label;
       const box = document.getElementById(f.dataset.ok);
