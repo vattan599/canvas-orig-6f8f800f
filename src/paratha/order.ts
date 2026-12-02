@@ -203,6 +203,8 @@ export function init(signal: AbortSignal) {
     $$("#order-ok [data-sent]").forEach((x) => (x.hidden = !sent));
     $$("#order-ok [data-fallback]").forEach((x) => (x.hidden = sent));
     $("#order-ok [data-sms]").href = PL.sms(summary);
+    const okHead = $("#order-ok h3");
+    if (okHead) okHead.textContent = sent ? "Order sent. Thank you!" : "We couldn't send your order online.";
     $("#order-ok").classList.add("show");
     f.hidden = true;
     $("#cart-body").hidden = true;
