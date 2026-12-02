@@ -315,7 +315,46 @@ export const trackTruck = (data: Record<string, unknown>) => {
   );
 };
 
-// ---- Abandoned cart ----
+// ---- Cart started ----
+// Fired once per page session, ~5 seconds after the cart has items, the name
+// is filled, the phone is valid, and SMS consent is ticked — so it fires
+// right after the last qualifying interaction and does NOT depend on the tab
+// staying open (unlike a 30-minute idle timer). Skipped if the order was
+// already placed. No submission is sent without SMS consent.
+export const trackCartStarted = (data: Record<string, unknown>) => {
+  const { first_name, last_name } = splitName(str(data["name"]));
+  const payload = basePayload("cart-started", "Cart Started");
+  return postTrackingEvent(
+    {
+      ...payload,
+      properties: { ...payload.properties, tag: "cart-started" },
+      formData: {
+        first_name,
+        last_name,
+        phone: str(data["phone"]),
+        calendar_notes: str(data["summary"]),
+      },
+      formLabels: {
+        first_name: "Name",
+        last_name: "Name",
+        phone: "Mobile number",
+        calendar_notes: "Cart summary",
+      },
+    },
+    {
+      customFields: {
+        [FIELD.orderItems]: { value: str(data["items"]), label: "Cart items" },
+        [FIELD.total]: { value: str(data["total"]), label: "Cart total" },
+        [FIELD.smsConsent]: {
+          value: str(data["sms_consent"]) === "yes" ? "Yes" : "",
+          label: "SMS consent",
+        },
+      },
+    },
+  );
+};
+
+// ---- Abandoned cart (legacy, retained for compatibility) ----
 // Fired once, 30 minutes after the last cart change, when the customer has a
 // valid mobile number and a non-empty cart but has not placed the order. The
 // site cancels the timer when the order is placed.
