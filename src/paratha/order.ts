@@ -44,8 +44,18 @@ export function init(signal: AbortSignal) {
             ? Math.round(sub * coupon.value) / 100
             : Math.min(coupon.value, sub);
     }
+    // Tax applied to the subtotal AFTER discount: GST 5% + PST 7%.
     const gst = Math.round((sub - disc) * PL.gst * 100) / 100;
-    return { sub, disc, gst, tot: sub - disc + gst, msg, n: lines().reduce((s, l) => s + l.q, 0) };
+    const pst = Math.round((sub - disc) * PL.pst * 100) / 100;
+    return {
+      sub,
+      disc,
+      gst,
+      pst,
+      tot: sub - disc + gst + pst,
+      msg,
+      n: lines().reduce((s, l) => s + l.q, 0),
+    };
   }
 
   const drawer = $("#cart"),
@@ -137,6 +147,7 @@ export function init(signal: AbortSignal) {
     $("#t-sub").textContent = PL.money(T.sub);
     $("#t-disc").textContent = T.disc ? "−" + PL.money(T.disc) : "—";
     $("#t-gst").textContent = PL.money(T.gst);
+    $("#t-pst").textContent = PL.money(T.pst);
     $("#t-tot").textContent = PL.money(T.tot);
     $("#coupon-msg").textContent = coupon ? T.msg || `${coupon.code} applied: ${coupon.label}` : "";
     $("#coupon-msg").className = "cmsg " + (coupon && !T.msg ? "good" : coupon ? "bad" : "");
@@ -253,10 +264,16 @@ export function init(signal: AbortSignal) {
       coupon: coupon && !T.msg ? coupon.code : "",
       discount: T.disc.toFixed(2),
       gst: T.gst.toFixed(2),
+      pst: T.pst.toFixed(2),
       total: T.tot.toFixed(2),
       order_json: JSON.stringify(
         L.map((l) => ({ id: l.id, name: l.name, qty: l.q, price: l.price })),
       ),
+      // Readable summary saved on the contact as custom fields so CRM
+      // workflows can show it to the kitchen.
+      last_order_summary: `Items: ${L.map((l) => `${l.q} × ${l.name}`).join(", ")}${coupon && !T.msg ? ` | Coupon: ${coupon.code}` : ""}${fd.get("notes") ? ` | Notes: ${fd.get("notes")}` : ""}`,
+      last_order_total: PL.money(T.tot),
+      last_order_payment_status: "Not paid",
     };
     lastOrder = L.map((l) => ({ id: l.id, name: l.name, q: l.q, price: l.price, line: l.line }));
     lastTotals = T;
@@ -285,7 +302,7 @@ export function init(signal: AbortSignal) {
       }
       sessionStorage.setItem(ABANDON_KEY, "1");
     }
-    const summary = `Pickup order for ${data.name} (${data.phone})\n${itemsText}\n${data.coupon ? "Coupon: " + data.coupon + " (−" + PL.money(T.disc) + ")\n" : ""}Total incl. GST: ${PL.money(T.tot)}\nPickup: ${pickup}${data.notes ? "\nNotes: " + data.notes : ""}`;
+    const summary = `Pickup order for ${data.name} (${data.phone})\n${itemsText}\n${data.coupon ? "Coupon: " + data.coupon + " (−" + PL.money(T.disc) + ")\n" : ""}GST (5%): ${PL.money(T.gst)}\nPST (7%): ${PL.money(T.pst)}\nTotal incl. tax: ${PL.money(T.tot)}\nPickup: ${pickup}${data.notes ? "\nNotes: " + data.notes : ""}`;
     $("#order-summary").textContent = summary;
     $$("#order-ok [data-sent]").forEach((x) => (x.hidden = !sent));
     $$("#order-ok [data-fallback]").forEach((x) => (x.hidden = sent));
@@ -319,13 +336,15 @@ export function init(signal: AbortSignal) {
         ? lastOrder
         : lines().map((l) => ({ id: l.id, name: l.name, q: l.q, price: l.price }));
       if (!L.length) return;
-      const T = lastTotals.tot || totals().tot;
+      const T = lastTotals.tot ? lastTotals : totals();
+      const tax = T.gst + T.pst;
       $("#pay-status").textContent = "Opening secure Square payment…";
       dispatchEvent(
         new CustomEvent("pl-open-checkout", {
           detail: {
             lines: L.map((l) => ({ id: l.id, name: l.name, qty: l.q, price: l.price })),
-            total: T,
+            total: T.tot,
+            tax,
           },
         }),
       );
@@ -345,6 +364,28 @@ export function init(signal: AbortSignal) {
       const pb = $("#pay-buttons");
       if (pb) pb.classList.add("hidden");
       markPaid(true);
+      // Update the contact's payment status so CRM workflows see it.
+      if (lastOrder.length)
+        trackOrder({
+          name: $("#o-name")?.value || "",
+          phone: $("#o-phone")?.value || "",
+          email: $("#o-email")?.value || "",
+          pickup: "",
+          pickup_time: "",
+          sms_consent: "",
+          items: "",
+          item_count: "",
+          subtotal: "",
+          coupon: "",
+          discount: "",
+          gst: "",
+          pst: "",
+          total: "",
+          order_json: "",
+          last_order_summary: `Paid online: ${lastOrder.map((l) => `${l.q} × ${l.name}`).join(", ")}`,
+          last_order_total: PL.money(lastTotals.tot),
+          last_order_payment_status: "Paid online",
+        });
       clearCart();
     },
     { signal },

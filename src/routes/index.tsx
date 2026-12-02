@@ -59,13 +59,19 @@ export const Route = createFileRoute("/")({
 type CartLine = { id: string; name: string; qty: number; price: number };
 type Selection = { items: { priceId: string; quantity: number }[] };
 
+// The hosted checkout can only charge catalog products, so tax is charged as
+// a line item matched to a "Tax (GST + PST)" product priced at $0.01 — its
+// quantity is the tax amount in cents, making the charge equal the total the
+// customer sees. The owner adds this one product in More → Payments.
+const TAX_PRODUCT_NAME = "tax (gst + pst)";
+
 /**
  * Builds a checkout selection from the cart by matching each dish name to a
- * priced product in the Payments catalog. Returns null when any cart item has
- * no matching priced product (e.g. prices not set yet) so the caller can fall
- * back to pay-at-pickup instead of charging the wrong amount.
+ * priced product in the Payments catalog, plus the tax line. Returns null when
+ * any cart item or the tax product has no matching priced product so the
+ * caller can fall back to pay-at-pickup instead of charging the wrong amount.
  */
-async function buildCheckoutSelection(lines: CartLine[]): Promise<Selection | null> {
+async function buildCheckoutSelection(lines: CartLine[], tax: number): Promise<Selection | null> {
   const all: CatalogProduct[] = [];
   let offset = 0;
   let total = Infinity;
@@ -82,9 +88,13 @@ async function buildCheckoutSelection(lines: CartLine[]): Promise<Selection | nu
     if (!page.products.length) break;
   }
   const byName = new Map<string, string>();
+  const priceByName = new Map<string, number>();
   for (const prod of all) {
     const price = (prod.prices || []).find((p) => p.amount > 0 && !p.sold_out);
-    if (price) byName.set(prod.name.toLowerCase(), price.id);
+    if (price) {
+      byName.set(prod.name.toLowerCase(), price.id);
+      priceByName.set(prod.name.toLowerCase(), price.amount);
+    }
   }
   const items: { priceId: string; quantity: number }[] = [];
   for (const l of lines) {
@@ -92,7 +102,17 @@ async function buildCheckoutSelection(lines: CartLine[]): Promise<Selection | nu
     if (!priceId) return null;
     items.push({ priceId, quantity: Math.max(1, Math.min(99, Math.round(l.qty))) });
   }
-  return items.length ? { items } : null;
+  if (!items.length) return null;
+  // Tax line: quantity = tax in cents on a $0.01 product.
+  const taxCents = Math.round(tax * 100);
+  if (taxCents > 0) {
+    const taxPriceId = byName.get(TAX_PRODUCT_NAME);
+    const taxPrice = priceByName.get(TAX_PRODUCT_NAME) || 0;
+    if (!taxPriceId || taxPrice <= 0) return null;
+    const qty = Math.max(1, Math.round(taxCents / taxPrice));
+    items.push({ priceId: taxPriceId, quantity: Math.min(999, qty) });
+  }
+  return { items };
 }
 
 function PaymentOverlay() {
@@ -104,13 +124,14 @@ function PaymentOverlay() {
     let cancelled = false;
 
     const onOpen = async (e: Event) => {
-      const detail = (e as CustomEvent).detail as { lines: CartLine[]; total: number } | undefined;
+      const detail = (e as CustomEvent).detail as
+        { lines: CartLine[]; total: number; tax: number } | undefined;
       const lines = detail?.lines || [];
       if (!lines.length) return;
       setReady(false);
       setSelection(null);
       setOpen(true);
-      const sel = await buildCheckoutSelection(lines);
+      const sel = await buildCheckoutSelection(lines, detail?.tax || 0);
       if (cancelled) return;
       if (!sel) {
         window.dispatchEvent(new CustomEvent("pl-payment-unavailable"));

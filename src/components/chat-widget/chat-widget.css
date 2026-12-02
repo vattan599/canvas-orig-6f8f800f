@@ -637,6 +637,21 @@ body.cart-open .pl-launcher {
   bottom: 5.5rem;
 }
 
+/* While the "Your order" bar is visible (cart has items), lift the launcher
+   above the bar and hide the teaser so neither covers it. The bar is 58px
+   tall at bottom:20px on desktop and full-width at bottom:14px on mobile. */
+body.has-cart .pl-teaser {
+  display: none;
+}
+body.has-cart .pl-launcher {
+  bottom: 6.5rem;
+}
+@media (max-width: 640px) {
+  body.has-cart .pl-launcher {
+    bottom: 5.5rem;
+  }
+}
+
 @media (max-width: 640px) {
   .pl-panel {
     width: calc(100vw - 2rem);
