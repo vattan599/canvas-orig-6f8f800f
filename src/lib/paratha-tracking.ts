@@ -189,6 +189,10 @@ export const trackOrder = (data: Record<string, unknown>) => {
         [FIELD.gst]: { value: str(data["gst"]), label: "GST" },
         [FIELD.total]: { value: str(data["total"]), label: "Total" },
         [FIELD.orderJson]: { value: str(data["order_json"]), label: "Order JSON" },
+        [FIELD.smsConsent]: {
+          value: str(data["sms_consent"]) === "yes" ? "Yes" : "",
+          label: "SMS consent",
+        },
       },
     },
   );
@@ -289,6 +293,43 @@ export const trackTruck = (data: Record<string, unknown>) => {
         [FIELD.eventType]: { value: str(data["event_type"]), label: "Event type" },
         [FIELD.startTime]: { value: str(data["start_time"]), label: "Service start time" },
         [FIELD.endTime]: { value: str(data["end_time"]), label: "Service end time" },
+      },
+    },
+  );
+};
+
+// ---- Abandoned cart ----
+// Fired once, 30 minutes after the last cart change, when the customer has a
+// valid mobile number and a non-empty cart but has not placed the order. The
+// site cancels the timer when the order is placed.
+export const trackAbandonedCart = (data: Record<string, unknown>) => {
+  const { first_name, last_name } = splitName(str(data["name"]));
+  const payload = basePayload("cart-abandoned", "Cart Abandoned");
+  return postTrackingEvent(
+    {
+      ...payload,
+      properties: { ...payload.properties, tag: "cart-abandoned" },
+      formData: {
+        first_name,
+        last_name,
+        phone: str(data["phone"]),
+        calendar_notes: str(data["summary"]),
+      },
+      formLabels: {
+        first_name: "Name",
+        last_name: "Name",
+        phone: "Mobile number",
+        calendar_notes: "Cart summary",
+      },
+    },
+    {
+      customFields: {
+        [FIELD.orderItems]: { value: str(data["items"]), label: "Cart items" },
+        [FIELD.total]: { value: str(data["total"]), label: "Cart total" },
+        [FIELD.smsConsent]: {
+          value: str(data["sms_consent"]) === "yes" ? "Yes" : "",
+          label: "SMS consent",
+        },
       },
     },
   );

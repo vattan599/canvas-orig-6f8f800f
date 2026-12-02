@@ -1,7 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import {
+  PaymentCheckoutBlock,
+  isCheckoutReturn,
+  listCatalogProducts,
+  type CatalogProduct,
+} from "@/integrations/payments";
 
 import homeCss from "../paratha/home.css?url";
+import checkoutCss from "../paratha/checkout.css?url";
 import { CONFIG, FONTS_HREF, HOME_BODY, HOME_JSONLD } from "../paratha/content.gen";
 import { init as initCommon } from "../paratha/common";
 import { init as initOrder } from "../paratha/order";
@@ -42,11 +49,130 @@ export const Route = createFileRoute("/")({
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: FONTS_HREF },
       { rel: "stylesheet", href: homeCss },
+      { rel: "stylesheet", href: checkoutCss },
     ],
     scripts: [{ type: "application/ld+json", children: HOME_JSONLD }],
   }),
   component: Home,
 });
+
+type CartLine = { id: string; name: string; qty: number; price: number };
+type Selection = { items: { priceId: string; quantity: number }[] };
+
+/**
+ * Builds a checkout selection from the cart by matching each dish name to a
+ * priced product in the Payments catalog. Returns null when any cart item has
+ * no matching priced product (e.g. prices not set yet) so the caller can fall
+ * back to pay-at-pickup instead of charging the wrong amount.
+ */
+async function buildCheckoutSelection(lines: CartLine[]): Promise<Selection | null> {
+  const all: CatalogProduct[] = [];
+  let offset = 0;
+  let total = Infinity;
+  while (offset < total) {
+    let page;
+    try {
+      page = await listCatalogProducts({ limit: 100, offset });
+    } catch {
+      return null;
+    }
+    all.push(...page.products);
+    total = page.total;
+    offset += page.products.length;
+    if (!page.products.length) break;
+  }
+  const byName = new Map<string, string>();
+  for (const prod of all) {
+    const price = (prod.prices || []).find((p) => p.amount > 0 && !p.sold_out);
+    if (price) byName.set(prod.name.toLowerCase(), price.id);
+  }
+  const items: { priceId: string; quantity: number }[] = [];
+  for (const l of lines) {
+    const priceId = byName.get(l.name.toLowerCase());
+    if (!priceId) return null;
+    items.push({ priceId, quantity: Math.max(1, Math.min(99, Math.round(l.qty))) });
+  }
+  return items.length ? { items } : null;
+}
+
+function PaymentOverlay() {
+  const [open, setOpen] = useState(false);
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const onOpen = async (e: Event) => {
+      const detail = (e as CustomEvent).detail as { lines: CartLine[]; total: number } | undefined;
+      const lines = detail?.lines || [];
+      if (!lines.length) return;
+      setReady(false);
+      setSelection(null);
+      setOpen(true);
+      const sel = await buildCheckoutSelection(lines);
+      if (cancelled) return;
+      if (!sel) {
+        window.dispatchEvent(new CustomEvent("pl-payment-unavailable"));
+        setOpen(false);
+        return;
+      }
+      localStorage.setItem("vibe.checkout.selection.v1", JSON.stringify(sel));
+      setSelection(sel);
+      setReady(true);
+    };
+
+    window.addEventListener("pl-open-checkout", onOpen as EventListener);
+
+    // Reopen after a redirect payment return so the block can finish the payment.
+    if (isCheckoutReturn()) {
+      const raw = localStorage.getItem("vibe.checkout.selection.v1");
+      if (raw) {
+        try {
+          setSelection(JSON.parse(raw) as Selection);
+          setReady(true);
+          setOpen(true);
+        } catch {
+          /* ignore malformed selection */
+        }
+      }
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("pl-open-checkout", onOpen as EventListener);
+    };
+  }, []);
+
+  if (!open) return null;
+
+  return (
+    <div className="pl-checkout-overlay" role="dialog" aria-label="Pay for your order">
+      <div className="pl-checkout-modal">
+        <button
+          type="button"
+          className="pl-checkout-x"
+          aria-label="Close payment"
+          onClick={() => setOpen(false)}
+        >
+          ×
+        </button>
+        {ready && selection ? (
+          <PaymentCheckoutBlock
+            key={JSON.stringify(selection)}
+            fields={{ phone: "required", address: "hidden" }}
+            onSuccess={(order) => {
+              window.dispatchEvent(new CustomEvent("pl-paid", { detail: order }));
+              setOpen(false);
+            }}
+          />
+        ) : (
+          <p className="pl-checkout-loading">Loading secure checkout…</p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function Home() {
   useEffect(() => {
@@ -66,5 +192,10 @@ function Home() {
     };
   }, []);
 
-  return <div dangerouslySetInnerHTML={{ __html: HOME_BODY }} />;
+  return (
+    <>
+      <div dangerouslySetInnerHTML={{ __html: HOME_BODY }} />
+      <PaymentOverlay />
+    </>
+  );
 }
