@@ -60,6 +60,7 @@ export function init(signal: AbortSignal) {
 
   const drawer = $("#cart"),
     scrim = $("#scrim");
+  if (!drawer) return; // No cart on this page — ordering is via the external portal
   const open = () => {
     drawer.inert = false;
     drawer.classList.add("open");
