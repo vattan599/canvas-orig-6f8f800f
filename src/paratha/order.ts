@@ -252,7 +252,13 @@ export function init(signal: AbortSignal) {
     const pickup =
       fd.get("pickup") === "later" ? "Later today at " + fd.get("time") : "As soon as possible";
     const itemsText = L.map((l) => `${l.q} × ${l.name} (${PL.money(l.line)})`).join("\n");
+    // Short order number: PL- + 4 random digits.
+    const orderNumber = "PL-" + String(Math.floor(1000 + Math.random() * 9000));
+    // Kitchen items: items and quantities only, no prices — for the kitchen.
+    const kitchenItems = L.map((l) => `${l.q} x ${l.name}`).join(", ");
     const data = {
+      order_number: orderNumber,
+      kitchen_items: kitchenItems,
       name: fd.get("name"),
       phone: fd.get("phone"),
       email: fd.get("email") || "",
@@ -283,9 +289,9 @@ export function init(signal: AbortSignal) {
     btn.disabled = true;
     btn.textContent = "Sending your order…";
     // Submit through native CRM form tracking: creates/updates the contact
-    // (name, mobile, email) with the order items, total, coupon, pickup time
-    // and notes, tagged "website-order". Only treat the order as sent when
-    // the tracking submission actually succeeds.
+    // (name, mobile, email) with the order number, items, kitchen items,
+    // total, coupon, pickup time and notes, tagged "website-order". Only
+    // treat the order as sent when the tracking submission actually succeeds.
     let sent = false;
     try {
       sent = await trackOrder({
@@ -304,8 +310,13 @@ export function init(signal: AbortSignal) {
       }
       sessionStorage.setItem(CART_STARTED_KEY, "1");
     }
-    const summary = `Pickup order for ${data.name} (${data.phone})\n${itemsText}\n${data.coupon ? "Coupon: " + data.coupon + " (−" + PL.money(T.disc) + ")\n" : ""}GST (5%): ${PL.money(T.gst)}\nPST (7%): ${PL.money(T.pst)}\nTotal incl. tax: ${PL.money(T.tot)}\nPickup: ${pickup}${data.notes ? "\nNotes: " + data.notes : ""}`;
+    const summary = `Order ${orderNumber}\nPickup order for ${data.name} (${data.phone})\n${itemsText}\n${data.coupon ? "Coupon: " + data.coupon + " (−" + PL.money(T.disc) + ")\n" : ""}GST (5%): ${PL.money(T.gst)}\nPST (7%): ${PL.money(T.pst)}\nTotal incl. tax: ${PL.money(T.tot)}\nPickup: ${pickup}${data.notes ? "\nNotes: " + data.notes : ""}`;
     $("#order-summary").textContent = summary;
+    const orderNoEl = $("#order-no");
+    if (orderNoEl) {
+      orderNoEl.textContent = sent ? orderNumber : "—";
+      orderNoEl.closest("[data-order-no-row]")?.classList.toggle("hidden", !sent);
+    }
     $$("#order-ok [data-sent]").forEach((x) => (x.hidden = !sent));
     $$("#order-ok [data-fallback]").forEach((x) => (x.hidden = sent));
     $("#order-ok [data-sms]").href = PL.sms(summary);

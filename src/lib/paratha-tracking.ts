@@ -52,6 +52,8 @@ export const FIELD = {
   attendance: "MEsNuRnGWWaJwT6l7Kyz",
   startTime: "eXoX8nfKQMOacYfjl6a7",
   endTime: "yhBxdXclJDLOGmytpFfk",
+  orderNumber: "9RAxiMhLdPmbkYYAUOsQ",
+  kitchenItems: "D77noChGLL248pYJ48uR",
 } as const;
 
 export const postTrackingEvent = (
@@ -194,6 +196,8 @@ export const trackOrder = (data: Record<string, unknown>) => {
         [FIELD.pst]: { value: str(data["pst"]), label: "PST (7%)" },
         [FIELD.total]: { value: str(data["total"]), label: "Total" },
         [FIELD.orderJson]: { value: str(data["order_json"]), label: "Order JSON" },
+        [FIELD.orderNumber]: { value: str(data["order_number"]), label: "Order number" },
+        [FIELD.kitchenItems]: { value: str(data["kitchen_items"]), label: "Kitchen items" },
         [FIELD.lastOrderSummary]: {
           value: str(data["last_order_summary"]),
           label: "Last order summary",

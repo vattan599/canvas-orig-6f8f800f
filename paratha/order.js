@@ -85,22 +85,31 @@
     const L = lines(), T = totals(), fd = new FormData(f);
     const pickup = fd.get('pickup') === 'later' ? 'Later today at ' + fd.get('time') : 'As soon as possible';
     const itemsText = L.map(l => `${l.q} × ${l.name} (${PL.money(l.line)})`).join('\n');
+    const orderNumber = 'PL-' + String(Math.floor(1000 + Math.random() * 9000));
+    const kitchenItems = L.map(l => `${l.q} x ${l.name}`).join(', ');
     const data = {
+      order_number: orderNumber, kitchen_items: kitchenItems,
       name: fd.get('name'), phone: fd.get('phone'), email: fd.get('email') || '',
       order_type: 'Pickup', pickup_time: pickup, notes: fd.get('notes') || '',
+      sms_consent: fd.get('sms_consent') === 'yes' ? 'yes' : '',
       items: itemsText, item_count: String(T.n),
       subtotal: T.sub.toFixed(2), coupon: coupon && !T.msg ? coupon.code : '', discount: T.disc.toFixed(2),
-      gst: T.gst.toFixed(2), total: T.tot.toFixed(2),
-      order_json: JSON.stringify(L.map(l => ({ id: l.id, name: l.name, qty: l.q, price: l.price })))
+      gst: T.gst.toFixed(2), pst: (T.pst||0).toFixed(2), total: T.tot.toFixed(2),
+      order_json: JSON.stringify(L.map(l => ({ id: l.id, name: l.name, qty: l.q, price: l.price }))),
+      last_order_summary: `Items: ${L.map(l => `${l.q} × ${l.name}`).join(', ')}${coupon && !T.msg ? ` | Coupon: ${coupon.code}` : ''}${fd.get('notes') ? ` | Notes: ${fd.get('notes')}` : ''}`,
+      last_order_total: PL.money(T.tot), last_order_payment_status: 'Not paid'
     };
     const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Sending your order…';
     const sent = await PL.send('order', data);
     btn.disabled = false; btn.textContent = 'Place pickup order';
-    const summary = `Pickup order for ${data.name} (${data.phone})\n${itemsText}\n${data.coupon ? 'Coupon: ' + data.coupon + ' (−' + PL.money(T.disc) + ')\n' : ''}Total incl. GST: ${PL.money(T.tot)}\nPickup: ${pickup}${data.notes ? '\nNotes: ' + data.notes : ''}`;
+    const summary = `Order ${orderNumber}\nPickup order for ${data.name} (${data.phone})\n${itemsText}\n${data.coupon ? 'Coupon: ' + data.coupon + ' (−' + PL.money(T.disc) + ')\n' : ''}GST (5%): ${PL.money(T.gst)}\nPST (7%): ${PL.money(T.pst||0)}\nTotal incl. tax: ${PL.money(T.tot)}\nPickup: ${pickup}${data.notes ? '\nNotes: ' + data.notes : ''}`;
     $('#order-summary').textContent = summary;
+    const orderNoEl = $('#order-no');
+    if (orderNoEl) { orderNoEl.textContent = sent ? orderNumber : '—'; orderNoEl.closest('[data-order-no-row]')?.classList.toggle('hidden', !sent); }
     $$('#order-ok [data-sent]').forEach(x => x.hidden = !sent);
     $$('#order-ok [data-fallback]').forEach(x => x.hidden = sent);
     $('#order-ok [data-sms]').href = PL.sms(summary);
+    const okHead = $('#order-ok h3'); if (okHead) okHead.textContent = sent ? 'Order sent. Thank you!' : "We couldn't send your order online.";
     $('#order-ok').classList.add('show'); f.hidden = true; $('#cart-body').hidden = true;
     if (sent) { cart = {}; coupon = null; render(); $('#checkout').hidden = true; }
   });
