@@ -219,6 +219,43 @@ export const trackOrder = (data: Record<string, unknown>) => {
   );
 };
 
+// ---- Payment status follow-up ----
+// Sent when an online payment succeeds. Sends ONLY the customer's contact
+// details (name, phone, optional email), the original order number (so it
+// ties back to the order), and the payment status — never blank order fields
+// that would overwrite the order saved by the first submission.
+export const trackPaymentStatus = (data: Record<string, unknown>) => {
+  const { first_name, last_name } = splitName(str(data["name"]));
+  const payload = basePayload("paratha-land-pickup-order", "Pickup Order");
+  return postTrackingEvent(
+    {
+      ...payload,
+      properties: { ...payload.properties, tag: "website-order" },
+      formData: {
+        first_name,
+        last_name,
+        phone: str(data["phone"]),
+        email: str(data["email"]),
+      },
+      formLabels: {
+        first_name: "Name",
+        last_name: "Name",
+        phone: "Mobile number",
+        email: "Email",
+      },
+    },
+    {
+      customFields: {
+        [FIELD.orderNumber]: { value: str(data["order_number"]), label: "Order number" },
+        [FIELD.lastOrderPaymentStatus]: {
+          value: str(data["payment_status"]),
+          label: "Last order payment status",
+        },
+      },
+    },
+  );
+};
+
 // ---- Paratha Club sign-up ----
 export const trackClub = (data: Record<string, unknown>) => {
   const { first_name, last_name } = splitName(str(data["name"]));
