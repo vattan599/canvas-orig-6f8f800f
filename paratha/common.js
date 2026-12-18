@@ -45,7 +45,7 @@
   }
   const y = document.getElementById('yr'); if (y) y.textContent = new Date().getFullYear();
 
-  /* generic lead forms (catering, truck, club) */
+  /* generic lead forms (catering, truck) — the Paratha Club uses the CRM form embed */
   document.querySelectorAll('form[data-hook]').forEach(f => f.addEventListener('submit', async e => {
     e.preventDefault();
     if (!f.reportValidity()) return;

@@ -143,6 +143,8 @@ body.has-cart .cartbtn{display:flex}
 .club{background:var(--cream);color:var(--ink);padding:clamp(24px,3vw,36px);border-radius:6px;border-top:10px solid var(--gold)}
 .club h3{font:400 32px/1.05 var(--display);margin:0 0 6px}
 .club form{display:grid;gap:14px;margin-top:18px}
+.club-embed{margin-top:18px;background:#fff;border-radius:8px;padding:8px;overflow:hidden}
+.club-embed iframe{display:block;width:100%;min-height:700px;border:none;border-radius:8px}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink2)}
 .consent input{width:20px;height:20px;margin-top:2px;accent-color:var(--maroon);flex:none}
 
@@ -268,7 +270,7 @@ body.has-cart .cartbtn{display:flex}
     <div class="rv">
       <p class="stamp">Paratha Club</p>
       <h2 class="h2" id="club-h">Come back hungry. <span class="hi">We'll make it worth it.</span></h2>
-      <p class="lead">Members get a stamp for every direct order. The 10th paratha plate is on us, and we'll text you birthday treats and members-only codes.</p>
+      <p class="lead">Join free: 10% off your first direct order with code WELCOME10, your first stamp on us, a free chai on your 3rd order, and the 10th paratha plate free. Plus birthday treats and members-only codes by text.</p>
       <div class="punch" aria-label="Example stamp card: 10th plate free"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="free">Free</i></div>
       <div class="tix">
         <div class="ticket"><b>WELCOME10</b><span>10% off your first direct order</span><button type="button" data-code="WELCOME10">Use code</button></div>
@@ -276,19 +278,10 @@ body.has-cart .cartbtn{display:flex}
       </div>
     </div>
     <div class="club rv d1">
-      <h3>Join the Paratha Club</h3><p class="note" style="margin:0">Free. Just your name and phone number.</p>
-      <form data-hook="club" data-ok="club-ok" data-title="Paratha Club sign-up">
-        <div class="field"><label for="c-name">Name</label><input id="c-name" name="name" autocomplete="name" required></div>
-        <div class="field"><label for="c-phone">Mobile number</label><input id="c-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
-        <div class="field"><label for="c-bday">Birthday month <span class="note">(optional, for a birthday treat)</span></label>
-          <select id="c-bday" name="birthday_month"><option value="">Choose a month</option><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select></div>
-        <label class="consent"><input type="checkbox" name="sms_consent" value="yes" required>Yes, text me Paratha Land offers and rewards. Message and data rates may apply. Reply STOP to opt out anytime.</label>
-        <button class="btn btn-ink" type="submit">Join the club</button>
-      </form>
-      <div class="ok-box" id="club-ok"><h3>You're in.</h3>
-        <p data-sent>Watch for a text from us with your welcome code.</p>
-        <p data-fallback>Our sign-up line isn't connected yet. Text us to join and we'll add you by hand.</p>
-        <div class="row" data-fallback><a class="btn btn-ink" data-sms href="#">Text to join</a></div></div>
+      <h3>Join the Paratha Club</h3><p class="note" style="margin:0">Free to join — just your name, phone and email.</p>
+      <div class="club-embed">
+        <iframe src="https://links.wizpilotai.com/widget/form/L6SMTCcfdsxOKIWMY5BY" id="inline-L6SMTCcfdsxOKIWMY5BY" data-layout-iframe-id="inline-L6SMTCcfdsxOKIWMY5BY" data-form-id="L6SMTCcfdsxOKIWMY5BY" data-form-name="Join the Paratha Club" title="Join the Paratha Club" style="width:100%;border:none;border-radius:8px;min-height:700px;height:700px"></iframe>
+      </div>
     </div>
   </div>
 </section>

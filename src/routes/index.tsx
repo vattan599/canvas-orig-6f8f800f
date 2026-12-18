@@ -9,7 +9,8 @@ import {
 
 import homeCss from "../paratha/home.css?url";
 import checkoutCss from "../paratha/checkout.css?url";
-import { CONFIG, FONTS_HREF, HOME_BODY, HOME_JSONLD } from "../paratha/content.gen";
+import { CONFIG, FONTS_HREF, HOME_JSONLD } from "../paratha/content.gen";
+import { CLUB_FORM_SCRIPT, HOME_BODY } from "../paratha/club-embed";
 import { init as initCommon } from "../paratha/common";
 import { init as initOrder } from "../paratha/order";
 
@@ -211,6 +212,16 @@ function Home() {
       window.clearTimeout(t);
       ac.abort();
     };
+  }, []);
+
+  // Load the CRM form embed script once so the Paratha Club iframe auto-resizes
+  // to fit all of its fields (name, phone, email, both consents, submit).
+  useEffect(() => {
+    if (document.querySelector(`script[src="${CLUB_FORM_SCRIPT}"]`)) return;
+    const s = document.createElement("script");
+    s.src = CLUB_FORM_SCRIPT;
+    s.async = true;
+    document.body.appendChild(s);
   }, []);
 
   return (

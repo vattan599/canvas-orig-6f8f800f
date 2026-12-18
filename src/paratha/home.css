@@ -1369,6 +1369,20 @@ body.has-cart .cartbtn {
   gap: 14px;
   margin-top: 18px;
 }
+.club-embed {
+  margin-top: 18px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px;
+  overflow: hidden;
+}
+.club-embed iframe {
+  display: block;
+  width: 100%;
+  min-height: 700px;
+  border: none;
+  border-radius: 8px;
+}
 .consent {
   display: flex;
   gap: 10px;
