@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BestParathaLangleyRouteImport } from './routes/best-paratha-langley'
 import { Route as CateringRouteImport } from './routes/catering'
+import { Route as ClubRouteImport } from './routes/club'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const CateringRoute = CateringRouteImport.update({
   path: '/catering',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClubRoute = ClubRouteImport.update({
+  id: '/club',
+  path: '/club',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/best-paratha-langley': typeof BestParathaLangleyRoute
   '/catering': typeof CateringRoute
+  '/club': typeof ClubRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/best-paratha-langley': typeof BestParathaLangleyRoute
   '/catering': typeof CateringRoute
+  '/club': typeof ClubRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/best-paratha-langley': typeof BestParathaLangleyRoute
   '/catering': typeof CateringRoute
+  '/club': typeof ClubRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/best-paratha-langley' | '/catering'
+  fullPaths: '/' | '/best-paratha-langley' | '/catering' | '/club'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/best-paratha-langley' | '/catering'
-  id: '__root__' | '/' | '/best-paratha-langley' | '/catering'
+  to: '/' | '/best-paratha-langley' | '/catering' | '/club'
+  id: '__root__' | '/' | '/best-paratha-langley' | '/catering' | '/club'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BestParathaLangleyRoute: typeof BestParathaLangleyRoute
   CateringRoute: typeof CateringRoute
+  ClubRoute: typeof ClubRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CateringRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/club': {
+      id: '/club'
+      path: '/club'
+      fullPath: '/club'
+      preLoaderRoute: typeof ClubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BestParathaLangleyRoute: BestParathaLangleyRoute,
   CateringRoute: CateringRoute,
+  ClubRoute: ClubRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

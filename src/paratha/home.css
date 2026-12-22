@@ -1379,7 +1379,7 @@ body.has-cart .cartbtn {
 .club-embed iframe {
   display: block;
   width: 100%;
-  min-height: 700px;
+  min-height: 640px;
   border: none;
   border-radius: 8px;
 }

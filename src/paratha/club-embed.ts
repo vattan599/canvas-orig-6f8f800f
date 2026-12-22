@@ -22,16 +22,11 @@ const OLD_BENEFITS =
 const NEW_BENEFITS =
   "Join free: 10% off your first direct order with code WELCOME10, your first stamp on us, a free chai on your 3rd order, and the 10th paratha plate free. Plus birthday treats and members-only codes by text.";
 
-// Wallet card link shown right under the embed so members can save their
-// loyalty card to Apple/Google Wallet and show the QR in store.
-export const CLUB_CARD_URL = "https://club.parathaland.com/loyalty/signup/6HAVPKAS";
-
 const CLUB_EMBED = `<div class="club-embed">
-        <iframe src="https://links.wizpilotai.com/widget/form/${CLUB_FORM_ID}" id="inline-${CLUB_FORM_ID}" data-layout-iframe-id="inline-${CLUB_FORM_ID}" data-form-id="${CLUB_FORM_ID}" data-form-name="Join the Paratha Club" title="Join the Paratha Club" style="width:100%;border:none;border-radius:8px;min-height:700px;height:700px"></iframe>
+        <iframe src="https://links.wizpilotai.com/widget/form/${CLUB_FORM_ID}" id="inline-${CLUB_FORM_ID}" data-layout-iframe-id="inline-${CLUB_FORM_ID}" data-form-id="${CLUB_FORM_ID}" data-form-name="Join the Paratha Club" title="Join the Paratha Club" style="width:100%;border:none;border-radius:8px;min-height:640px;height:640px"></iframe>
       </div>
       <div class="club-cta">
-        <a class="btn btn-ink" href="${CLUB_CARD_URL}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="3" stroke="currentColor" stroke-width="2"/><path d="M2.5 10.5h19" stroke="currentColor" stroke-width="2"/><path d="M16.5 15h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Save your Paratha Club card</a>
-        <p class="hint">Already joined? Save your card to Apple/Google Wallet and show your QR in store.</p>
+        <p class="hint">Your QR card arrives by text right after you join. Save it to Apple or Google Wallet and show it at the counter.</p>
       </div>`;
 
 const swapClubForm = (html: string): string => {

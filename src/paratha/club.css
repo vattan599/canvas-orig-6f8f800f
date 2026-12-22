@@ -1,0 +1,206 @@
+/* Paratha Club join page (/club). Loaded after catering.css, which carries the
+   shared tokens, header, buttons and footer. */
+.club-page {
+  background: var(--wine);
+  color: var(--cream);
+}
+.club-hero {
+  padding: clamp(118px, 14vw, 150px) var(--pad) clamp(48px, 7vw, 90px);
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(238, 122, 28, 0.18), transparent 60%),
+    var(--wine);
+}
+.club-grid {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+.club-kicker {
+  margin: 0 0 14px;
+  font: 400 15px/1.4 var(--stamp);
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+.club-copy h1 {
+  margin: 0;
+  font: 400 clamp(40px, 6vw, 72px)/1.02 var(--display);
+  color: var(--cream);
+}
+.club-copy h1 .hi {
+  color: var(--gold);
+}
+.club-lead {
+  margin: 18px 0 22px;
+  max-width: 520px;
+  font: 400 clamp(17px, 1.6vw, 20px)/1.55 var(--body);
+  color: rgba(251, 241, 220, 0.86);
+}
+.club-perks {
+  list-style: none;
+  margin: 0 0 26px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  font: 400 17px/1.45 var(--body);
+}
+.club-perks li {
+  position: relative;
+  padding-left: 30px;
+}
+.club-perks li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: inset 0 0 0 4px var(--marigold);
+}
+.club-perks b {
+  color: var(--gold2);
+  font-weight: 700;
+}
+.club-card {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  max-width: 400px;
+  padding: 18px;
+  border: 2px dashed var(--line-d);
+  border-radius: 8px;
+}
+.club-card i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(243, 181, 63, 0.45);
+  display: grid;
+  place-items: center;
+  font: 700 13px/1 var(--body);
+  font-style: normal;
+  color: rgba(243, 181, 63, 0.55);
+}
+.club-card i.on {
+  background: radial-gradient(circle at 35% 30%, var(--gold2), var(--gold) 60%, #c98a22);
+  border-color: var(--gold);
+  color: var(--maroon);
+}
+.club-card i.free {
+  background: var(--marigold);
+  border-color: var(--marigold);
+  color: var(--ink);
+  font: 400 13px/1 var(--stamp);
+}
+.club-form {
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: clamp(20px, 3vw, 30px) clamp(16px, 2.6vw, 26px) 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  border-top: 6px solid var(--gold);
+}
+.club-form h2 {
+  margin: 0;
+  font: 400 clamp(26px, 3vw, 32px)/1.1 var(--display);
+  color: var(--maroon);
+}
+.club-form-note {
+  margin: 6px 0 12px;
+  font: 400 15px/1.4 var(--body);
+  color: var(--ink2);
+}
+.club-form iframe {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  background: #fff;
+}
+.club-form-foot {
+  margin: 12px 0 0;
+  font: 400 14px/1.5 var(--body);
+  color: var(--ink2);
+}
+.club-how {
+  background: var(--cream);
+  color: var(--ink);
+  padding: clamp(48px, 7vw, 88px) var(--pad);
+}
+.club-how h2 {
+  margin: 0 0 26px;
+  font: 400 clamp(30px, 4vw, 44px)/1.1 var(--display);
+  color: var(--maroon);
+}
+.club-steps {
+  list-style: none;
+  counter-reset: s;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.club-steps li {
+  counter-increment: s;
+  background: #fff;
+  border-radius: 10px;
+  padding: 22px;
+  border: 1px solid var(--line-l);
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  font: 400 16px/1.55 var(--body);
+}
+.club-steps li::before {
+  content: counter(s);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--maroon);
+  color: var(--gold);
+  font: 400 17px/1 var(--stamp);
+}
+.club-steps b {
+  font: 400 22px/1.2 var(--display);
+  color: var(--maroon);
+}
+.club-steps a {
+  color: var(--accent);
+}
+.club-cta {
+  margin: 30px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.club-how .btn-line {
+  color: var(--maroon);
+  border: 2px solid var(--maroon);
+}
+@media (max-width: 900px) {
+  .club-grid,
+  .club-steps {
+    grid-template-columns: 1fr;
+  }
+  .club-hero {
+    padding-top: 108px;
+  }
+  .club-perks {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  /* on phones the form comes right after the offer, so the card visual steps aside */
+  .club-card {
+    display: none;
+  }
+}
+/* keep the join form clear: no chat greeting bubble on this page (the chat button stays) */
+.pl-teaser {
+  display: none !important;
+}
